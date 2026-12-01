@@ -31,9 +31,7 @@
 	</ItemGroup>
 	<ItemGroup>
 	  <Folder Include="Common\Validation\" />
-	  <Folder Include="Common\Services\" />
 	  <Folder Include="Features\Teams\" />
-	  <Folder Include="Host\Extensions\" />
 	</ItemGroup>
 	<ItemGroup>
 	  <ProjectReference Include="..\Domain\Domain.csproj" />

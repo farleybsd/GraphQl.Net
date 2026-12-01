@@ -1,0 +1,25 @@
+﻿mutation {
+  createHero(input: {
+    name: "Bruce Wayne"
+    alias: "Batman"
+    powers: [
+      { name: "Intelecto", powerLevel: 9 }
+      { name: "Combate", powerLevel: 8 }
+    ]
+  }) {
+    hero {
+      id
+      name
+      alias
+      powerLevel
+      powers { name powerLevel }
+      createdAt
+    }
+    errors {
+      ... on InputValidationError {
+        message
+        failures { field message }
+      }
+    }
+  }
+}

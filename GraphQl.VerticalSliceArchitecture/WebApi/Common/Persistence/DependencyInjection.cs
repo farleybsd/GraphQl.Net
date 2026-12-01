@@ -12,9 +12,9 @@ public static class DependencyInjection
         var services = builder.Services;
 
         // TODO: reativar os interceptors depois de criar CurrentUserService e DomainEventDispatcher.
-        // services.AddScoped<EntitySaveChangesInterceptor>();
-        // services.AddScoped<DispatchDomainEventsInterceptor>();
-        // services.AddSingleton(TimeProvider.System);
+        services.AddScoped<EntitySaveChangesInterceptor>();
+        services.AddScoped<DispatchDomainEventsInterceptor>();
+        services.AddSingleton(TimeProvider.System);
 
         var configuration = builder.Configuration;
 
@@ -36,11 +36,11 @@ public static class DependencyInjection
                 options.UseSqlServer(configuration.GetConnectionString(ConnectionName));
 
                 // Executados automaticamente no SaveChanges:
-                // options.AddInterceptors(
+                 options.AddInterceptors(
                 //     // Antes de salvar: preenche a auditoria (CreatedAt/By, UpdatedAt/By)
-                //     serviceProvider.GetRequiredService<EntitySaveChangesInterceptor>(),
+                     serviceProvider.GetRequiredService<EntitySaveChangesInterceptor>(),
                 //     // Depois de salvar: despacha os eventos de domínio
-                //     serviceProvider.GetRequiredService<DispatchDomainEventsInterceptor>());
+                     serviceProvider.GetRequiredService<DispatchDomainEventsInterceptor>());
 
                 // Retorna exceções úteis e fortemente tipadas
                 options.UseExceptionProcessor();

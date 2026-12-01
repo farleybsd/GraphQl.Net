@@ -1,0 +1,11 @@
+﻿query {
+  heroes(
+    first: 5
+    where: { powerLevel: { gte: 10 } }
+    order: [{ name: ASC }]
+  ) {
+    nodes { id name alias powerLevel }
+    pageInfo { hasNextPage endCursor }
+    totalCount
+  }
+}
