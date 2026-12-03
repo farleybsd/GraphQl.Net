@@ -32,7 +32,6 @@
 	<ItemGroup>
 	  <Folder Include="Common\Validation\" />
 	  <Folder Include="Features\Heroes\PowerLevelUpdated\" />
-	  <Folder Include="Features\Teams\" />
 	</ItemGroup>
 	<ItemGroup>
 	  <ProjectReference Include="..\Domain\Domain.csproj" />

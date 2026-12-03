@@ -1,0 +1,31 @@
+mutation {
+  addHeroToTeam(input: {
+    # Time "Liga da Justica" e herói "Batman" do banco local (Docker)
+    teamId: "e43501f9-8c3b-4331-9b8e-acbd04921f2f"
+    heroId: "01a22f08-49ca-7107-bc86-2ce9aeaced51"
+  }) {
+    team {
+      id
+      name
+      totalPowerLevel
+      status
+      heroes {
+        id
+        name
+        alias
+        powerLevel
+      }
+    }
+    errors {
+      __typename
+      ... on InputValidationError {
+        message
+        failures { field message }
+      }
+      ... on NotFoundError {
+        code
+        message
+      }
+    }
+  }
+}
