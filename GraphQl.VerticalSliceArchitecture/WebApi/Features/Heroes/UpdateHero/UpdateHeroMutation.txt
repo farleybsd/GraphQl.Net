@@ -1,0 +1,33 @@
+﻿mutation {
+  updateHero(input: {
+    # Substitua pelo id de um herói existente
+    heroId: "00000000-0000-0000-0000-000000000000"
+    name: "Bruce Wayne"
+    alias: "Batman"
+    powers: [
+      { name: "Intelecto", powerLevel: 10 }
+      { name: "Combate", powerLevel: 9 }
+    ]
+  }) {
+    hero {
+      id
+      name
+      alias
+      powerLevel
+      powers { name powerLevel }
+      createdAt
+      updatedAt
+    }
+    errors {
+      __typename
+      ... on InputValidationError {
+        message
+        failures { field message }
+      }
+      ... on NotFoundError {
+        code
+        message
+      }
+    }
+  }
+}
