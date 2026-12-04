@@ -1,0 +1,33 @@
+mutation {
+  completeMission(input: {
+    # Substitua pelo id de uma equipe que esteja em missão
+    teamId: "e43501f9-8c3b-4331-9b8e-acbd04921f2f"
+  }) {
+    team {
+      id
+      name
+      totalPowerLevel
+      status
+      missions {
+        id
+        description
+        status
+      }
+    }
+    errors {
+      __typename
+      ... on InputValidationError {
+        message
+        failures { field message }
+      }
+      ... on NotFoundError {
+        code
+        message
+      }
+      ... on ConflictError {
+        code
+        message
+      }
+    }
+  }
+}
