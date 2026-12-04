@@ -8,7 +8,7 @@ public static class GraphQlExt
 {
     public static void AddCustomGraphQL(this IHostApplicationBuilder builder)
     {
-        //builder.Services.AddWebApiDataLoaders();
+        builder.Services.AddWebApiDataLoaders();
 
         builder
             .AddGraphQL()

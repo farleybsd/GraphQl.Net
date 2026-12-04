@@ -1,5 +1,6 @@
 using Domain.Heroes;
 using Domain.Teams;
+using WebApi.Features.Teams;
 
 namespace WebApi.Features.Heroes;
 
@@ -32,9 +33,9 @@ public static partial class HeroType
 
 
     /// <summary>A equipe à qual este herói pertence, ou null caso ele não esteja atribuído a nenhuma.</summary>
-    //public static async Task<Team?> GetTeamAsync(
-    //    [Parent] Hero hero,
-    //    ITeamByIdDataLoader teamById,
-    //    CancellationToken cancellationToken)
-    //    => hero.TeamId is null ? null : await teamById.LoadAsync(hero.TeamId.Value, cancellationToken);
+    public static async Task<Team?> GetTeamAsync(
+        [Parent] Hero hero,
+        ITeamByIdDataLoader teamById,
+        CancellationToken cancellationToken)
+        => hero.TeamId is null ? null : await teamById.LoadAsync(hero.TeamId.Value, cancellationToken);
 }

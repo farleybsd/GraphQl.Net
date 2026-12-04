@@ -6,6 +6,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.AddWebApi();
 builder.AddApplication();
 builder.AddInfrastructure();
+builder.Services.ConfigureFeatures(builder.Configuration, typeof(Program).Assembly);
 
 var app = builder.Build();
 
@@ -30,3 +31,9 @@ app.MapDefaultEndpoints();
 
 // Run(), plus the schema commands: `dotnet run -- schema export` writes the SDL.
 app.RunWithGraphQLCommands(args);
+
+// Necessário para os testes de integração (WebApplicationFactory).
+namespace WebApi
+{
+    public partial class Program;
+}

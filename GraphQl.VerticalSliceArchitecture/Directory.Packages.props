@@ -31,4 +31,37 @@
     <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.ServiceDiscovery" Version="11.0.1" />
   </ItemGroup>
+  <!-- AppHost, Seeder e testes -->
+  <ItemGroup>
+    <PackageVersion Include="Bogus" Version="35.6.5" />
+    <PackageVersion Include="MessagePack" Version="2.5.302" />
+    <PackageVersion Include="Aspire.Hosting.Azure.AppService" Version="13.5.3" />
+    <PackageVersion Include="Aspire.Hosting.Azure.Sql" Version="13.5.3" />
+  </ItemGroup>
+  <ItemGroup Condition="$(IsAspireHost) == 'true'">
+    <!-- Prerelease is the only channel this package has ever shipped on; there is no stable
+         13.x to move to. The build number tracks the stable Aspire.Hosting.* 13.5.3 pins, so
+         bump it in lockstep with them. -->
+    <PackageVersion Include="Aspire.Hosting.EntityFrameworkCore" Version="13.5.3-preview.1.26425.3" />
+    <PackageVersion Include="Aspire.Hosting.SqlServer" Version="13.5.3" />
+  </ItemGroup>
+  <ItemGroup Condition="$(IsTestProject) == 'true'">
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.8.1" />
+    <PackageVersion Include="xunit.v3" Version="3.2.1" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageVersion>
+    <PackageVersion Include="NSubstitute" Version="6.0.0" />
+    <PackageVersion Include="NetArchTest.Rules" Version="1.3.2" />
+    <PackageVersion Include="AwesomeAssertions" Version="9.5.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.9" />
+    <PackageVersion Include="Respawn" Version="7.0.0" />
+    <PackageVersion Include="Testcontainers.MsSql" Version="4.9.0" />
+    <!-- Transitive via Testcontainers (pulled in by Testcontainers.MsSql); pinned above
+         the 2025.1.0 it resolves to in order to clear NU1903 (GHSA-q939-rpr3-3284,
+         high severity). -->
+    <PackageVersion Include="SSH.NET" Version="2026.0.0" />
+    <PackageVersion Include="Polly" Version="8.7.0" />
+  </ItemGroup>
 </Project>

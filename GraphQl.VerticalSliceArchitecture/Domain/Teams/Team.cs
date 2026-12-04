@@ -32,7 +32,7 @@ public class Team : AggregateRoot<TeamId>
     public IReadOnlyList<Mission> Missions => _missions.AsReadOnly();
     public IReadOnlyList<Hero> Heroes => _heroes.AsReadOnly();
 
-    public Team()
+    private Team()
     { } // EfCore
 
     public static Team Create(string name)

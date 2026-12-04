@@ -61,7 +61,7 @@ public class Hero : AggregateRoot<HeroId>
         AddDomainEvent(new PowerLevelUpdatedEvent(this));
     }
 
-    public void AddPower(Power power)
+    private void AddPower(Power power)
     {
         ThrowIfNull(power);
 

@@ -8,5 +8,13 @@
     <Project Path="ServiceDefaults/ServiceDefaults.csproj" Id="edfd59dc-5891-44f1-b19e-0780268f1bfe" />
     <Project Path="WebApi/WebApi.csproj" Id="81bed342-6f4f-45c3-8890-81039deef52f" />
   </Folder>
-  <Folder Name="/tests/" />
+  <Folder Name="/tests/">
+    <Project Path="tests/WebApi.ArchitectureTests/WebApi.ArchitectureTests.csproj" />
+    <Project Path="tests/WebApi.IntegrationTests/WebApi.IntegrationTests.csproj" />
+    <Project Path="tests/WebApi.UnitTests/WebApi.UnitTests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/AppHost/AppHost.csproj" />
+    <Project Path="tools/Seeder/Seeder.csproj" />
+  </Folder>
 </Solution>

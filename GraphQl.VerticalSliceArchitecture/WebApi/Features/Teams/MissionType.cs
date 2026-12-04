@@ -12,5 +12,7 @@ public static partial class MissionType
         descriptor.Field(m => m.Id);
         descriptor.Field(m => m.Description);
         descriptor.Field(m => m.Status);
+        descriptor.Field(m => m.CreatedAt);
+        descriptor.Field(m => m.UpdatedAt);
     }
 }
