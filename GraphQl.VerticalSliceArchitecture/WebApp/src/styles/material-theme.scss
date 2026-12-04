@@ -1,0 +1,65 @@
+// Tema do Angular Material alinhado ao design system do TailAdmin.
+// As cores usam light-dark(), então o modo escuro é ativado apenas trocando o
+// color-scheme quando a classe `.dark` (usada pelo Tailwind) está no <html>.
+@use '@angular/material' as mat;
+
+html {
+  color-scheme: light;
+
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$blue-palette,
+        tertiary: mat.$violet-palette,
+      ),
+      typography: (
+        plain-family: 'Outfit, sans-serif',
+        brand-family: 'Outfit, sans-serif',
+      ),
+      density: 0,
+    )
+  );
+
+  // Tokens do TailAdmin (brand #465fff, grays, error) sobrescrevendo o Material 3.
+  @include mat.theme-overrides(
+    (
+      primary: light-dark(#465fff, #7592ff),
+      on-primary: #ffffff,
+      primary-container: light-dark(#ecf3ff, rgba(70, 95, 255, 0.15)),
+      on-primary-container: light-dark(#262e89, #c2d6ff),
+      error: light-dark(#f04438, #f97066),
+      surface: light-dark(#ffffff, #101828),
+      on-surface: light-dark(#1d2939, rgba(255, 255, 255, 0.9)),
+      on-surface-variant: light-dark(#667085, #98a2b3),
+      surface-container-lowest: light-dark(#ffffff, #101828),
+      surface-container-low: light-dark(#ffffff, #1a2231),
+      surface-container: light-dark(#ffffff, #1a2231),
+      surface-container-high: light-dark(#ffffff, #1a2231),
+      surface-container-highest: light-dark(#f2f4f7, #1d2939),
+      outline: light-dark(#d0d5dd, #344054),
+      outline-variant: light-dark(#e4e7ec, #1d2939),
+      inverse-surface: #1d2939,
+      inverse-on-surface: #ffffff,
+      corner-extra-small: 8px,
+      corner-small: 8px,
+      corner-medium: 12px,
+      corner-large: 12px,
+      corner-extra-large: 24px,
+    )
+  );
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+// Botões do Material com o mesmo raio dos botões do tema (rounded-lg).
+html {
+  @include mat.button-overrides(
+    (
+      filled-container-shape: 8px,
+      outlined-container-shape: 8px,
+      text-container-shape: 8px,
+    )
+  );
+}

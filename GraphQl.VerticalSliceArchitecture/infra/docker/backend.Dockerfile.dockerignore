@@ -1,0 +1,14 @@
+# .dockerignore específico deste Dockerfile (BuildKit usa <Dockerfile>.dockerignore).
+**/bin/
+**/obj/
+**/.vs/
+**/.vscode/
+**/.idea/
+**/*.user
+**/*.suo
+**/TestResults/
+.git/
+WebApp/
+infra/
+tests/
+tools/AppHost/

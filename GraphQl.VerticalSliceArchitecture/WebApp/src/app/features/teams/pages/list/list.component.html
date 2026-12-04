@@ -1,0 +1,51 @@
+<app-page-header title="Equipes" subtitle="Query teams filtrando por nome e status" [breadcrumbs]="[{ label: 'Equipes' }]">
+  <a routerLink="new" class="btn btn-primary">
+    <mat-icon class="!h-5 !w-5 !text-[20px]">add</mat-icon>
+    Nova equipe
+  </a>
+</app-page-header>
+
+<div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+  <app-search-input class="block w-full sm:max-w-sm" placeholder="Buscar equipe..." [(value)]="searchTerm" />
+
+  <mat-button-toggle-group [value]="status()" (change)="status.set($event.value)" hideSingleSelectionIndicator>
+    <mat-button-toggle value="ALL">Todas</mat-button-toggle>
+    <mat-button-toggle value="AVAILABLE">Disponíveis</mat-button-toggle>
+    <mat-button-toggle value="ON_MISSION">Em missão</mat-button-toggle>
+  </mat-button-toggle-group>
+</div>
+
+@if (isLoading()) {
+  <mat-progress-bar mode="indeterminate" class="mb-4" />
+}
+
+@if (resourceRef.error(); as error) {
+  <app-error-state [error]="error" (retry)="resourceRef.reload()" />
+} @else if (teams().length) {
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6 xl:grid-cols-3">
+    @for (team of teams(); track team.id) {
+      <app-team-card [team]="team" />
+    }
+  </div>
+  <div class="card mt-6 overflow-hidden">
+    <app-cursor-pagination
+      [pageInfo]="pageInfo()"
+      [totalCount]="totalCount()"
+      [page]="page()"
+      (previous)="previousPage()"
+      (next)="nextPage()"
+    />
+  </div>
+} @else if (!isLoading()) {
+  <div class="card">
+    <app-empty-state
+      icon="groups"
+      [title]="hasFilters() ? 'Nenhuma equipe encontrada' : 'Nenhuma equipe cadastrada'"
+      [message]="hasFilters() ? 'Ajuste a busca ou o filtro de status.' : 'Crie uma equipe e adicione heróis a ela.'"
+    >
+      @if (!hasFilters()) {
+        <a routerLink="new" class="btn btn-primary">Criar equipe</a>
+      }
+    </app-empty-state>
+  </div>
+}

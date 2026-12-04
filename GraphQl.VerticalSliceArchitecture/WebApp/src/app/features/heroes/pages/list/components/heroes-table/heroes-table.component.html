@@ -1,0 +1,52 @@
+<div class="max-w-full overflow-x-auto">
+  <table class="min-w-full">
+    <thead>
+      <tr class="border-b border-gray-100 dark:border-white/[0.05]">
+        <th class="px-5 py-3 text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400">Herói</th>
+        <th class="px-5 py-3 text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400">Poderes</th>
+        <th class="px-5 py-3 text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400">Equipe</th>
+        <th class="w-56 px-5 py-3 text-left text-theme-xs font-medium text-gray-500 dark:text-gray-400">Nível de poder</th>
+        <th class="px-5 py-3"></th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-gray-100 dark:divide-white/[0.05]">
+      @for (hero of heroes(); track hero.id) {
+        <tr class="hover:bg-gray-50 dark:hover:bg-white/[0.02]">
+          <td class="px-5 py-4">
+            <div class="flex items-center gap-3">
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-50 font-semibold text-brand-500 dark:bg-brand-500/15 dark:text-brand-400">
+                {{ hero.alias.charAt(0).toUpperCase() }}
+              </span>
+              <div>
+                <span class="block text-theme-sm font-medium text-gray-800 dark:text-white/90">{{ hero.alias }}</span>
+                <span class="block text-theme-xs text-gray-500 dark:text-gray-400">{{ hero.name }}</span>
+              </div>
+            </div>
+          </td>
+          <td class="px-5 py-4">
+            <div class="flex max-w-xs flex-wrap gap-1.5">
+              @for (power of hero.powers; track power.name) {
+                <app-badge color="light">{{ power.name }} · {{ power.powerLevel }}</app-badge>
+              } @empty {
+                <span class="text-theme-xs text-gray-400">—</span>
+              }
+            </div>
+          </td>
+          <td class="px-5 py-4">
+            @if (hero.team; as team) {
+              <a [routerLink]="['/teams', team.id]"><app-badge color="primary">{{ team.name }}</app-badge></a>
+            } @else {
+              <app-badge color="light">Sem equipe</app-badge>
+            }
+          </td>
+          <td class="px-5 py-4"><app-power-level-bar [value]="hero.powerLevel" /></td>
+          <td class="px-5 py-4 text-right">
+            <button type="button" class="icon-btn" matTooltip="Editar" (click)="edit.emit(hero)">
+              <mat-icon>edit</mat-icon>
+            </button>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,36 @@
+<app-page-header title="Dashboard" subtitle="Visão geral dos heróis e equipes da WebApi GraphQL" />
+
+@if (isLoading()) {
+  <mat-progress-bar mode="indeterminate" class="mb-4 rounded-full" />
+}
+
+@if (resourceRef.error(); as error) {
+  <div class="mb-6">
+    <app-error-state [error]="error" (retry)="resourceRef.reload()" />
+  </div>
+}
+
+<div class="grid grid-cols-12 gap-4 md:gap-6">
+  <div class="col-span-12 grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6 xl:grid-cols-4">
+    @for (metric of metrics(); track metric.label) {
+      <app-metric-card [metric]="metric" [loading]="isFirstLoad()" />
+    }
+  </div>
+
+  <div class="col-span-12 xl:col-span-7">
+    <app-top-heroes [heroes]="summary().heroes.nodes" />
+  </div>
+
+  <div class="col-span-12 xl:col-span-5">
+    <app-teams-overview
+      [teams]="summary().teams.nodes"
+      [total]="summary().teams.totalCount"
+      [available]="summary().available.totalCount"
+      [onMission]="summary().onMission.totalCount"
+    />
+  </div>
+
+  <div class="col-span-12">
+    <app-live-feed [events]="feedStore.events()" (clear)="feedStore.clear()" />
+  </div>
+</div>

@@ -1,0 +1,93 @@
+@if (isLoading() || isBusy()) {
+  <mat-progress-bar mode="indeterminate" class="mb-4" />
+}
+
+@if (resourceRef.error(); as error) {
+  <app-error-state [error]="error" (retry)="resourceRef.reload()" />
+} @else if (notFound()) {
+  <div class="card">
+    <app-empty-state icon="search_off" title="Equipe não encontrada" message="A query teamById não retornou nenhuma equipe com esse id.">
+      <a routerLink="/teams" class="btn btn-primary">Voltar para equipes</a>
+    </app-empty-state>
+  </div>
+} @else if (team(); as team) {
+  <app-page-header
+    [title]="team.name"
+    subtitle="Query teamById + mutations addHeroToTeam, executeMission e completeMission"
+    [breadcrumbs]="[{ label: 'Equipes', url: '/teams' }, { label: team.name }]"
+  />
+
+  <!-- Cabeçalho da equipe -->
+  <div class="card mb-6 p-5 sm:p-6">
+    <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+      <div class="flex items-center gap-4">
+        <span class="flex h-16 w-16 items-center justify-center rounded-full bg-brand-50 text-brand-500 dark:bg-brand-500/15 dark:text-brand-400">
+          <mat-icon class="!h-8 !w-8 !text-[32px]">shield</mat-icon>
+        </span>
+        <div>
+          <div class="mb-1 flex items-center gap-2">
+            <h3 class="text-lg font-semibold text-gray-800 dark:text-white/90">{{ team.name }}</h3>
+            <app-team-status-badge [status]="team.status" />
+          </div>
+          <p class="text-theme-sm text-gray-500 dark:text-gray-400">
+            Criada em {{ team.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+            @if (team.updatedAt) {
+              · atualizada em {{ team.updatedAt | date: 'dd/MM/yyyy HH:mm' }}
+            }
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        @if (team.status === 'ON_MISSION') {
+          <button type="button" class="btn btn-success" [disabled]="isBusy()" (click)="completeMission()">
+            <mat-icon class="!h-5 !w-5 !text-[20px]">task_alt</mat-icon>
+            Concluir missão
+          </button>
+        } @else {
+          <button
+            type="button"
+            class="btn btn-primary"
+            [disabled]="!canExecuteMission()"
+            [title]="team.heroes.length ? '' : 'Adicione heróis antes de executar uma missão'"
+            (click)="executeMission()"
+          >
+            <mat-icon class="!h-5 !w-5 !text-[20px]">rocket_launch</mat-icon>
+            Executar missão
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Métricas -->
+    <div class="mt-6 grid grid-cols-2 gap-4 border-t border-gray-100 pt-6 md:grid-cols-4 dark:border-gray-800">
+      <div>
+        <p class="text-theme-xs text-gray-500 uppercase dark:text-gray-400">Poder total</p>
+        <p class="text-title-sm font-bold text-gray-800 dark:text-white/90">{{ team.totalPowerLevel }}</p>
+      </div>
+      <div>
+        <p class="text-theme-xs text-gray-500 uppercase dark:text-gray-400">Heróis</p>
+        <p class="text-title-sm font-bold text-gray-800 dark:text-white/90">{{ team.heroes.length }}</p>
+      </div>
+      <div>
+        <p class="text-theme-xs text-gray-500 uppercase dark:text-gray-400">Missões concluídas</p>
+        <p class="text-title-sm font-bold text-gray-800 dark:text-white/90">{{ completedMissions() }}</p>
+      </div>
+      <div>
+        <p class="text-theme-xs text-gray-500 uppercase dark:text-gray-400">Missão atual</p>
+        <p class="truncate pt-2 text-theme-sm font-medium text-gray-800 dark:text-white/90" [title]="currentMission()?.description ?? ''">
+          {{ currentMission()?.description ?? '—' }}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-12 gap-4 md:gap-6">
+    <div class="col-span-12 xl:col-span-7">
+      <app-team-heroes [heroes]="team.heroes" [disabled]="isBusy()" (add)="addHero()" />
+    </div>
+    <div class="col-span-12 xl:col-span-5">
+      <app-team-missions [missions]="team.missions" />
+    </div>
+  </div>
+}

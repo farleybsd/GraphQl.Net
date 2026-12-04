@@ -1,0 +1,101 @@
+<app-page-header
+  [title]="title()"
+  [subtitle]="isEdit() ? 'Mutation updateHero' : 'Mutation createHero'"
+  [breadcrumbs]="[{ label: 'Heróis', url: '/heroes' }, { label: isEdit() ? 'Editar' : 'Novo' }]"
+/>
+
+<form novalidate (submit)="save($event)">
+  <div class="grid grid-cols-12 gap-4 md:gap-6">
+    <div class="col-span-12 flex flex-col gap-4 md:gap-6 xl:col-span-8">
+      <!-- Identidade -->
+      <section class="card">
+        <div class="border-b border-gray-100 px-6 py-5 dark:border-gray-800">
+          <h3 class="text-base font-medium text-gray-800 dark:text-white/90">Identidade</h3>
+        </div>
+        <div class="grid grid-cols-1 gap-4 p-6 sm:grid-cols-2">
+          <mat-form-field>
+            <mat-label>Nome</mat-label>
+            <input matInput placeholder="Ex.: Bruce Wayne" [formField]="heroForm.name" />
+            @for (error of heroForm.name().errors(); track error.kind) {
+              <mat-error>{{ error.message }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Alias</mat-label>
+            <input matInput placeholder="Ex.: Batman" [formField]="heroForm.alias" />
+            @for (error of heroForm.alias().errors(); track error.kind) {
+              <mat-error>{{ error.message }}</mat-error>
+            }
+          </mat-form-field>
+        </div>
+      </section>
+
+      <!-- Poderes (array do signal form) -->
+      <section class="card">
+        <div class="flex items-center justify-between border-b border-gray-100 px-6 py-5 dark:border-gray-800">
+          <div>
+            <h3 class="text-base font-medium text-gray-800 dark:text-white/90">Poderes</h3>
+            <p class="text-theme-sm text-gray-500 dark:text-gray-400">Cada poder tem nível de 1 a 10.</p>
+          </div>
+          <button type="button" class="btn btn-outline" (click)="addPower()">
+            <mat-icon class="!h-5 !w-5 !text-[20px]">add</mat-icon>
+            Adicionar poder
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-2 p-6">
+          @for (power of model().powers; track $index; let i = $index) {
+            <app-power-fields [power]="heroForm.powers[i]" [index]="i" (remove)="removePower(i)" />
+          } @empty {
+            <app-empty-state icon="auto_awesome" title="Nenhum poder" message="Um herói sem poderes tem nível 0.">
+              <button type="button" class="btn btn-primary" (click)="addPower()">Adicionar o primeiro poder</button>
+            </app-empty-state>
+          }
+        </div>
+      </section>
+    </div>
+
+    <!-- Resumo -->
+    <aside class="col-span-12 xl:col-span-4">
+      <div class="card sticky top-28 p-6">
+        <h3 class="mb-5 text-base font-medium text-gray-800 dark:text-white/90">Resumo</h3>
+
+        <div class="mb-6 flex items-center gap-4">
+          <span class="flex h-14 w-14 items-center justify-center rounded-full bg-brand-50 text-xl font-semibold text-brand-500 dark:bg-brand-500/15 dark:text-brand-400">
+            {{ (model().alias || '?').charAt(0).toUpperCase() }}
+          </span>
+          <div class="min-w-0">
+            <p class="truncate font-semibold text-gray-800 dark:text-white/90">{{ model().alias || 'Sem alias' }}</p>
+            <p class="truncate text-theme-sm text-gray-500 dark:text-gray-400">{{ model().name || 'Sem nome' }}</p>
+          </div>
+        </div>
+
+        <p class="mb-2 text-theme-sm text-gray-500 dark:text-gray-400">Nível de poder (soma dos poderes)</p>
+        <app-power-level-bar [value]="totalPower()" />
+
+        @if (hero()?.team; as team) {
+          <p class="mt-5 text-theme-sm text-gray-500 dark:text-gray-400">
+            Equipe: <a class="font-medium text-brand-500" [routerLink]="['/teams', team.id]">{{ team.name }}</a>
+          </p>
+        }
+
+        @if (isEdit()) {
+          <p class="mt-5 rounded-lg bg-blue-light-50 p-3 text-theme-xs text-blue-light-700 dark:bg-blue-light-500/15 dark:text-blue-light-400">
+            Ao salvar, a WebApi publica o evento heroPowerLevelUpdated e o poder total da equipe é recalculado.
+          </p>
+        }
+
+        <div class="mt-6 flex gap-3">
+          <a routerLink="/heroes" class="btn btn-outline flex-1">Cancelar</a>
+          <button type="submit" class="btn btn-primary flex-1" [disabled]="heroForm().submitting()">
+            @if (heroForm().submitting()) {
+              <mat-spinner diameter="18" />
+            }
+            Salvar
+          </button>
+        </div>
+      </div>
+    </aside>
+  </div>
+</form>

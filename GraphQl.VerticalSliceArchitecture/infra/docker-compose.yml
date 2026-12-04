@@ -1,0 +1,117 @@
+# Stack completa do Heroes GraphQL — mesmo fluxo do Aspire AppHost (tools/AppHost):
+#
+#   sqlserver ──healthy──> migrations ──ok──> seeder ──ok──> webapi ──healthy──> webapp
+#
+# Uso (a partir desta pasta):
+#   docker compose up -d --build
+#   App:        http://localhost:8080
+#   Nitro IDE:  http://localhost:5111/graphql
+#
+# Variáveis opcionais em .env (ver .env.example).
+
+name: heroes-graphql
+
+x-connection-string: &connection-string "Server=sqlserver,1433;Database=${MSSQL_DATABASE:-app-db};User Id=sa;Password=${MSSQL_SA_PASSWORD:-Heroes!GraphQL2026};TrustServerCertificate=True"
+
+x-backend-build: &backend-build
+  context: ..
+  dockerfile: infra/docker/backend.Dockerfile
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    container_name: heroes-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-Heroes!GraphQL2026}
+      MSSQL_PID: Developer
+    ports:
+      # 14333 para não conflitar com um SQL Server local na 1433.
+      - "${SQL_PORT:-14333}:1433"
+    volumes:
+      - sqldata:/var/opt/mssql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$${MSSQL_SA_PASSWORD}" -Q "SELECT 1" -b -o /dev/null
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+  # Aplica as migrations do EF Core (cria o banco se não existir) e termina.
+  migrations:
+    build:
+      <<: *backend-build
+      target: migrations
+    image: heroes-graphql/migrations:latest
+    container_name: heroes-migrations
+    environment:
+      ConnectionStrings__AppDb: *connection-string
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    restart: "no"
+
+  # Dados de exemplo (Bogus). Idempotente: não faz nada se já houver heróis/equipes.
+  seeder:
+    build:
+      <<: *backend-build
+      target: seeder
+    image: heroes-graphql/seeder:latest
+    container_name: heroes-seeder
+    environment:
+      DOTNET_ENVIRONMENT: Development
+      ConnectionStrings__AppDb: *connection-string
+    depends_on:
+      migrations:
+        condition: service_completed_successfully
+    restart: "no"
+
+  webapi:
+    build:
+      <<: *backend-build
+      target: webapi
+    image: heroes-graphql/webapi:latest
+    container_name: heroes-webapi
+    environment:
+      # Development habilita a Nitro IDE em /graphql e os endpoints /health e /alive.
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      ConnectionStrings__AppDb: *connection-string
+    ports:
+      - "${API_PORT:-5111}:8080"
+    depends_on:
+      seeder:
+        condition: service_completed_successfully
+    healthcheck:
+      # A imagem aspnet não tem curl/wget: faz o GET /health com o /dev/tcp do bash.
+      test:
+        - CMD-SHELL
+        - >-
+          bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 &&
+          printf "GET /health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n" >&3 &&
+          head -n 1 <&3 | grep -q " 200 "'
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    restart: unless-stopped
+
+  webapp:
+    build:
+      context: ../WebApp
+      dockerfile: ../infra/docker/webapp.Dockerfile
+      additional_contexts:
+        infra: .
+    image: heroes-graphql/webapp:latest
+    container_name: heroes-webapp
+    ports:
+      - "${WEBAPP_PORT:-8080}:80"
+    depends_on:
+      webapi:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  sqldata:

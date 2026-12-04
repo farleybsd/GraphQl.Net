@@ -1,0 +1,61 @@
+<app-page-header title="Heróis" subtitle="Query heroes com filtro, ordenação e paginação por cursor" [breadcrumbs]="[{ label: 'Heróis' }]">
+  <a routerLink="new" class="btn btn-primary">
+    <mat-icon class="!h-5 !w-5 !text-[20px]">add</mat-icon>
+    Novo herói
+  </a>
+</app-page-header>
+
+<div class="card overflow-hidden">
+  <div class="flex flex-col gap-3 border-b border-gray-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between dark:border-white/[0.05]">
+    <app-search-input class="block w-full sm:max-w-sm" placeholder="Buscar por nome ou alias..." [(value)]="searchTerm" />
+
+    <div class="flex items-center gap-3">
+      <mat-form-field class="w-48">
+        <mat-label>Ordenar por</mat-label>
+        <mat-select [value]="sort().key" (selectionChange)="changeSort($event.value)">
+          @for (option of sortOptions; track option.key) {
+            <mat-option [value]="option.key">{{ option.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field class="w-28">
+        <mat-label>Por página</mat-label>
+        <mat-select [value]="pageSize()" (selectionChange)="pageSize.set($event.value)">
+          @for (size of pageSizes; track size) {
+            <mat-option [value]="size">{{ size }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </div>
+
+  @if (isLoading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  @if (resourceRef.error(); as error) {
+    <div class="p-5">
+      <app-error-state [error]="error" (retry)="resourceRef.reload()" />
+    </div>
+  } @else if (heroes().length) {
+    <app-heroes-table [heroes]="heroes()" (edit)="edit($event)" />
+    <app-cursor-pagination
+      [pageInfo]="pageInfo()"
+      [totalCount]="totalCount()"
+      [page]="page()"
+      (previous)="previousPage()"
+      (next)="nextPage()"
+    />
+  } @else if (!isLoading()) {
+    <app-empty-state
+      icon="bolt"
+      [title]="searchTerm() ? 'Nenhum herói encontrado' : 'Nenhum herói cadastrado'"
+      [message]="searchTerm() ? 'Tente outro termo de busca.' : 'Crie o primeiro herói para começar.'"
+    >
+      @if (!searchTerm()) {
+        <a routerLink="new" class="btn btn-primary">Criar herói</a>
+      }
+    </app-empty-state>
+  }
+</div>
