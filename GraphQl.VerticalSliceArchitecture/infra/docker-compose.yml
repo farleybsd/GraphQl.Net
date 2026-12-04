@@ -6,6 +6,7 @@
 #   http://heroes.localhost            -> webapp (Angular/Nginx)
 #   http://heroes.localhost/graphql    -> webapi (mesmo host do front: sem CORS)
 #   http://api.heroes.localhost        -> webapi (API + Nitro IDE em /graphql)
+#   http://rest.heroes.localhost       -> restapi (REST sobre o GraphQL, docs em /scalar)
 #   http://traefik.heroes.localhost    -> dashboard do Traefik
 #
 # Uso (a partir desta pasta):
@@ -142,6 +143,40 @@ services:
       timeout: 5s
       retries: 10
       start_period: 15s
+    restart: unless-stopped
+
+  # API REST que consome a webapi pela rede interna (sem passar pelo Traefik).
+  restapi:
+    build:
+      <<: *backend-build
+      target: restapi
+    image: heroes-graphql/restapi:latest
+    container_name: heroes-restapi
+    environment:
+      # Development habilita o OpenAPI (/openapi/v1.json) e o Scalar (/scalar).
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Development}
+      GraphQL__Endpoint: http://webapi:8080/graphql
+    labels:
+      - traefik.enable=true
+      - traefik.http.services.restapi.loadbalancer.server.port=8080
+      - traefik.http.routers.rest.rule=Host(`${REST_HOST:-rest.heroes.localhost}`)
+      - traefik.http.routers.rest.entrypoints=web
+      - traefik.http.routers.rest.service=restapi
+    depends_on:
+      webapi:
+        condition: service_healthy
+    healthcheck:
+      # /health também verifica se a webapi GraphQL responde.
+      test:
+        - CMD-SHELL
+        - >-
+          bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080 &&
+          printf "GET /health HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n" >&3 &&
+          head -n 1 <&3 | grep -q " 200 "'
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
     restart: unless-stopped
 
   webapp:

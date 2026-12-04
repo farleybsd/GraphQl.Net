@@ -1,7 +1,8 @@
 # syntax=docker/dockerfile:1
 #
-# Um Dockerfile, três imagens (selecionadas pelo `target` no docker-compose):
+# Um Dockerfile, quatro imagens (selecionadas pelo `target` no docker-compose):
 #   webapi      -> API GraphQL (Hot Chocolate)
+#   restapi     -> API REST que consome a webapi via HTTP
 #   migrations  -> bundle do EF Core que aplica as migrations e termina
 #   seeder      -> popula o banco com dados de exemplo (Bogus) e termina
 #
@@ -18,17 +19,23 @@ COPY Domain/Domain.csproj Domain/
 COPY ServiceDefaults/ServiceDefaults.csproj ServiceDefaults/
 COPY WebApi/WebApi.csproj WebApi/
 COPY tools/Seeder/Seeder.csproj tools/Seeder/
+COPY RestApi/RestApi.csproj RestApi/
 
-RUN dotnet restore tools/Seeder/Seeder.csproj
+RUN dotnet restore tools/Seeder/Seeder.csproj && dotnet restore RestApi/RestApi.csproj
 
 COPY Domain/ Domain/
 COPY ServiceDefaults/ ServiceDefaults/
 COPY WebApi/ WebApi/
 COPY tools/Seeder/ tools/Seeder/
+COPY RestApi/ RestApi/
 
 # ---------- publish da API ----------
 FROM restore AS publish-webapi
 RUN dotnet publish WebApi/WebApi.csproj -c Release --no-restore -o /out/webapi /p:UseAppHost=false
+
+# ---------- publish da API REST ----------
+FROM restore AS publish-restapi
+RUN dotnet publish RestApi/RestApi.csproj -c Release --no-restore -o /out/restapi /p:UseAppHost=false
 
 # ---------- publish do Seeder ----------
 FROM restore AS publish-seeder
@@ -55,6 +62,14 @@ ENV ASPNETCORE_HTTP_PORTS=8080
 EXPOSE 8080
 USER $APP_UID
 ENTRYPOINT ["dotnet", "WebApi.dll"]
+
+FROM mcr.microsoft.com/dotnet/aspnet:${DOTNET_VERSION} AS restapi
+WORKDIR /app
+COPY --from=publish-restapi /out/restapi .
+ENV ASPNETCORE_HTTP_PORTS=8080
+EXPOSE 8080
+USER $APP_UID
+ENTRYPOINT ["dotnet", "RestApi.dll"]
 
 FROM mcr.microsoft.com/dotnet/aspnet:${DOTNET_VERSION} AS migrations
 WORKDIR /app
