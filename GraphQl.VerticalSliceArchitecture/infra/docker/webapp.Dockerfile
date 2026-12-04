@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 #
 # Front-end Angular: build com Node e entrega estática com Nginx.
-# O Nginx também faz o papel do proxy do `ng serve`: /graphql (HTTP + WebSocket) -> webapi.
+# O roteamento de /graphql para a API é feito pelo Traefik (ver docker-compose.yml).
 #
 # Contexto de build: WebApp/
 
