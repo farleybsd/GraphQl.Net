@@ -1,0 +1,22 @@
+﻿query {
+  # Substitua pelo id de uma equipe existente
+  teamById(teamId: "e43501f9-8c3b-4331-9b8e-acbd04921f2f") {
+    id
+    name
+    totalPowerLevel
+    status
+    createdAt
+    updatedAt
+    heroes {
+      id
+      name
+      alias
+      powerLevel
+    }
+    missions {
+      id
+      description
+      status
+    }
+  }
+}
