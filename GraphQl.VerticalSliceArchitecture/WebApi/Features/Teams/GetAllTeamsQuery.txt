@@ -1,0 +1,18 @@
+﻿query {
+  teams(
+    first: 5
+    where: { totalPowerLevel: { gte: 0 } }
+    order: [{ name: ASC }]
+  ) {
+    nodes {
+      id
+      name
+      totalPowerLevel
+      status
+      createdAt
+      updatedAt
+    }
+    pageInfo { hasNextPage endCursor }
+    totalCount
+  }
+}
