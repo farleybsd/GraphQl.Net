@@ -1,0 +1,20 @@
+﻿mutation {
+  createTeam(input: {
+    name: "Vingadores"
+  }) {
+    team {
+      id
+      name
+      totalPowerLevel
+      status
+      createdAt
+    }
+    errors {
+      __typename
+      ... on InputValidationError {
+        message
+        failures { field message }
+      }
+    }
+  }
+}
